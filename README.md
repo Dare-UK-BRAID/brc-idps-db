@@ -76,7 +76,11 @@ docker run --rm \
     -o /output/IDPs.tsv
 ```
 
-Subject and IDP filters are optional and can be repeated:
+Subject and IDP filters are optional. Each `--subject`/`--idp` takes one or
+more specifiers and can be repeated. A specifier is an exact subject ID / IDP
+name or a glob in which `*` matches any run of characters (no other wildcards;
+`?`, `[`, `%` and `_` are literal). Quote globs so the shell does not expand
+them:
 
 ```bash
 docker run --rm \
@@ -84,7 +88,13 @@ docker run --rm \
     -v "$PWD/outputs:/output" \
     martincraig/brc-idps-db-query \
     -o /output/selected.tsv \
-    --subject 005_S_10101 \
-    --subject 005_S_10102 \
-    --idp dMRI_TBSS_ODI_45
+    --subject 005_S_10101 '022_S_*' \
+    --subject '*_S_6*' \
+    --idp dMRI_TBSS_ODI_45 'IDP_T1_*'
 ```
+
+A subject is exported if it matches any `--subject` specifier. IDP columns
+follow the order of the `--idp` specifiers: an exact name gives its column
+(empty if the table has no values for it) and a glob gives every matching IDP
+in the table, in the same order as an unfiltered export; a glob matching no
+IDP is logged as a warning.
